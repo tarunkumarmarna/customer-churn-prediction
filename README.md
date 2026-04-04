@@ -125,3 +125,22 @@ streamlit run streamlit_app.py
 
 **Author:** Tarun — BTech AI & Data Science, IIIT Sricity  
 [LinkedIn](https://linkedin.com/in/YOUR_PROFILE) · [GitHub](https://github.com/YOUR_USERNAME)
+
+---
+
+## Visualizations
+
+### Churn Distribution
+![Churn Distribution](images/churn_distribution.png)
+
+### Churn Rate by Contract Type
+![Contract Type](images/churn_by_contract.png)
+
+### Before vs After SMOTE
+![SMOTE](images/smote_comparison.png)
+
+### ROC Curves — All Models
+![ROC Curves](images/roc_curves.png)
+
+### SHAP Feature Importance
+![SHAP](images/shap_importance.png)
