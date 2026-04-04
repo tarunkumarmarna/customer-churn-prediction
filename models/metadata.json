@@ -1,5 +1,5 @@
 {
-  "best_model": "Random Forest",
+  "best_model": "XGBoost",
   "features": [
     "Age",
     "Gender",
@@ -9,7 +9,8 @@
     "TotalCharges",
     "TechSupport",
     "InternetService_DSL",
-    "InternetService_Fiber Optic"
+    "InternetService_Fiber Optic",
+    "InternetService_None"
   ],
   "results": {
     "Logistic Regression": {

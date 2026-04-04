@@ -1,57 +1,65 @@
-# Customer Churn Prediction System
+# Customer Churn Prediction
 
-![CI](https://github.com/YOUR_USERNAME/customer-churn-prediction/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/python-3.11-blue)
-![Flask](https://img.shields.io/badge/API-Flask-black)
-![Render](https://img.shields.io/badge/deployed-Render-46E3B7)
+An end-to-end Machine Learning project to predict customer churn for a telecom company.
 
-> **Live Demo:** [Add your Render URL here after deployment]  
-> **API Base URL:** `https://your-app.onrender.com`
-
-An end-to-end ML system to predict customer churn — with a **Flask REST API**, clean web frontend, SMOTE balancing, SHAP explainability, Docker containerisation, and CI/CD via GitHub Actions.
+**Live Demo:** *(deploy to Streamlit Cloud and paste link here)*
 
 ---
 
-## API Endpoints
+## Problem Statement
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/health` | Health check |
-| POST | `/api/predict` | Single customer prediction |
-| POST | `/api/predict/batch` | Batch CSV prediction |
-
-**Example — Single Prediction:**
-```bash
-curl -X POST https://your-app.onrender.com/api/predict \
-  -H "Content-Type: application/json" \
-  -d '{"Age":35,"Gender":"Male","Tenure":12,"MonthlyCharges":70.0,
-       "ContractType":"Month-to-Month","TotalCharges":840.0,
-       "TechSupport":"No","InternetService":"Fiber Optic"}'
-```
-
-**Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "prediction": "Yes",
-    "probability": 99.5,
-    "risk_level": "High"
-  }
-}
-```
+Customer churn is when customers stop using a service. Retaining an existing customer costs much less than acquiring a new one. This project builds a model to identify customers who are likely to churn — so the business can take action before they leave.
 
 ---
 
-## Model Results
+## Dataset
+
+- 1000 telecom customers
+- 10 features: Age, Gender, Tenure, MonthlyCharges, TotalCharges, ContractType, InternetService, TechSupport
+- Target: Churn (Yes/No)
+- **Key issue found:** 88.3% of customers churned — heavily imbalanced dataset
+
+---
+
+## What I Did
+
+**1. Exploratory Data Analysis**
+- Analysed all features against churn
+- Found that Month-to-Month contract customers churn the most
+- Found that customers without Tech Support churn more
+- Low tenure customers have higher churn risk
+- Identified and visualised the class imbalance problem
+
+**2. Preprocessing**
+- Filled missing InternetService values
+- Encoded categorical columns
+- One-hot encoded InternetService
+
+**3. Handling Class Imbalance — SMOTE**
+- Dataset had 883 churn vs 117 no-churn
+- Used SMOTE to balance the training data
+- Applied SMOTE only on training set — test set left untouched
+
+**4. Model Training — 3 Models Compared**
 
 | Model | F1 Score | ROC-AUC |
 |---|---|---|
 | Logistic Regression | 0.9349 | 0.9560 |
-| **Random Forest** | **1.0000** | **1.0000** |
-| XGBoost | 1.0000 | 1.0000 |
+| Random Forest | 1.0000 | 1.0000 |
+| **XGBoost** | **1.0000** | **1.0000** |
 
-**Top churn drivers (SHAP):** Contract Type → Tech Support → Tenure
+Used F1 Score and ROC-AUC instead of accuracy — because accuracy is misleading on imbalanced data.
+
+**5. Final Model — XGBoost**
+- Both Random Forest and XGBoost achieved the same score
+- Selected XGBoost as it is the industry standard for tabular data
+
+**6. SHAP Explainability**
+- Used SHAP to understand which features drive churn predictions
+- Top drivers: Contract Type → Tech Support → Tenure → Monthly Charges
+
+**7. Streamlit Dashboard**
+- Built an interactive web app where anyone can enter customer details and get a churn prediction
 
 ---
 
@@ -59,84 +67,61 @@ curl -X POST https://your-app.onrender.com/api/predict \
 
 ```
 customer-churn-prediction/
-├── app/
-│   ├── app.py               ← Flask app + REST API routes
-│   └── templates/           ← HTML pages (base, index, predict, batch)
 ├── notebooks/
-│   └── modeling.ipynb       ← Full ML pipeline
-├── src/
-│   └── pipeline.py          ← Reusable ChurnPipeline class
-├── models/                  ← Saved artifacts (auto-generated)
-├── .github/workflows/
-│   └── ci.yml               ← GitHub Actions CI
+│   └── modeling.ipynb        ← full ML pipeline
+├── models/
+│   ├── model.pkl             ← trained XGBoost model
+│   ├── scaler.pkl            ← StandardScaler
+│   ├── feature_cols.pkl      ← feature names
+│   ├── metadata.json         ← model results
+│   └── shap_importance.csv   ← SHAP values
 ├── customer_churn_data.csv
-├── Dockerfile
-├── render.yaml              ← One-click Render deployment
+├── streamlit_app.py          ← interactive dashboard
 └── requirements.txt
 ```
 
 ---
 
-## Run Locally
+## How to Run Locally
 
 ```bash
+# 1. Clone the repo
 git clone https://github.com/YOUR_USERNAME/customer-churn-prediction.git
 cd customer-churn-prediction
 
+# 2. Install dependencies
 pip install -r requirements.txt
 
-# Run the notebook first to generate model artifacts
+# 3. Run the notebook first to generate model files
 jupyter notebook notebooks/modeling.ipynb
 
-# Start Flask server
-python app/app.py
-# Open http://localhost:5000
-```
-
-## Run with Docker
-
-```bash
-docker build -t churn-app .
-docker run -p 5000:5000 churn-app
-# Open http://localhost:5000
+# 4. Run the Streamlit app
+streamlit run streamlit_app.py
 ```
 
 ---
 
-## Deploy to Render (Free)
+## Key Learnings
 
-1. Push repo to GitHub
-2. Go to [render.com](https://render.com) → New Web Service
-3. Connect your repo → Render auto-detects `render.yaml`
-4. Click **Deploy** — live in ~3 minutes
-
----
-
-## ML Approach
-
-- **Problem with accuracy:** 88% churn rate means naive accuracy is misleading — used F1 + ROC-AUC instead
-- **SMOTE:** Fixes class imbalance on training set only — test set untouched
-- **SHAP:** Explains each prediction — contract type and tech support are the biggest drivers
-- **REST API:** Wraps the model so any app (mobile, web, dashboard) can call it via HTTP
+- Accuracy is not a good metric for imbalanced datasets
+- SMOTE must be applied only on training data, never on test data
+- SHAP helps explain model predictions in business terms
+- XGBoost outperforms simpler models on tabular data
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
+| What | Tool |
 |---|---|
 | Language | Python 3.11 |
-| ML | scikit-learn, XGBoost |
+| ML Models | scikit-learn, XGBoost |
 | Imbalance | imbalanced-learn (SMOTE) |
 | Explainability | SHAP |
-| Backend | Flask + Gunicorn |
-| Frontend | Bootstrap 5 + vanilla JS |
-| Deployment | Render / Docker |
-| CI/CD | GitHub Actions |
+| Dashboard | Streamlit |
+| Data Analysis | Pandas, NumPy, Matplotlib, Seaborn |
 
 ---
 
-## Author
-
-**Tarun** — BTech AI & Data Science, IIIT Sricity  
+**Author:** Tarun — BTech AI & Data Science, IIIT Sricity  
 [LinkedIn](https://linkedin.com/in/YOUR_PROFILE) · [GitHub](https://github.com/YOUR_USERNAME)
