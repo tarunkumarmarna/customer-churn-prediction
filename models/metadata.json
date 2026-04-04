@@ -1,0 +1,28 @@
+{
+  "best_model": "Random Forest",
+  "features": [
+    "Age",
+    "Gender",
+    "Tenure",
+    "MonthlyCharges",
+    "ContractType",
+    "TotalCharges",
+    "TechSupport",
+    "InternetService_DSL",
+    "InternetService_Fiber Optic"
+  ],
+  "results": {
+    "Logistic Regression": {
+      "f1": 0.9349,
+      "roc_auc": 0.956
+    },
+    "Random Forest": {
+      "f1": 1.0,
+      "roc_auc": 1.0
+    },
+    "XGBoost": {
+      "f1": 1.0,
+      "roc_auc": 1.0
+    }
+  }
+}

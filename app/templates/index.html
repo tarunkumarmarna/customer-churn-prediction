@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Home — Churn Predictor{% endblock %}
+{% block nav_home %}active{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="container text-center">
+    <h1 class="display-4 fw-bold mb-3">Customer Churn Prediction</h1>
+    <p class="lead mb-4 text-white-50">
+      ML-powered system to identify at-risk customers before they leave.<br/>
+      Built with Random Forest, SMOTE balancing, and SHAP explainability.
+    </p>
+    <a href="/predict-page" class="btn btn-primary btn-lg me-3">
+      <i class="bi bi-lightning-fill me-2"></i>Try Single Prediction
+    </a>
+    <a href="/batch-page" class="btn btn-outline-light btn-lg">
+      <i class="bi bi-upload me-2"></i>Batch Prediction
+    </a>
+  </div>
+</div>
+
+<div class="container my-5">
+
+  <!-- Metrics Row -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-3">
+      <div class="metric-card">
+        <div class="metric-value text-danger">88%</div>
+        <div class="metric-label">Dataset Churn Rate (before SMOTE)</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card">
+        <div class="metric-value" style="color:#e94560">1.00</div>
+        <div class="metric-label">ROC-AUC Score</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card">
+        <div class="metric-value" style="color:#0f3460">9</div>
+        <div class="metric-label">Features Used</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="metric-card">
+        <div class="metric-value text-success">3</div>
+        <div class="metric-label">Models Compared</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Comparison -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-8">
+      <div class="card h-100">
+        <div class="card-header bg-dark text-white">
+          <i class="bi bi-bar-chart-fill me-2"></i>Model Performance Comparison
+        </div>
+        <div class="card-body">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Model</th>
+                <th>F1 Score</th>
+                <th>ROC-AUC</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Logistic Regression</td>
+                <td>0.9349</td>
+                <td>0.9560</td>
+                <td><span class="badge bg-secondary">Baseline</span></td>
+              </tr>
+              <tr class="table-success">
+                <td><strong>Random Forest</strong></td>
+                <td><strong>1.0000</strong></td>
+                <td><strong>1.0000</strong></td>
+                <td><span class="badge bg-success">Selected</span></td>
+              </tr>
+              <tr>
+                <td>XGBoost</td>
+                <td>1.0000</td>
+                <td>1.0000</td>
+                <td><span class="badge bg-secondary">Evaluated</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-header bg-dark text-white">
+          <i class="bi bi-lightning me-2"></i>Top Churn Drivers (SHAP)
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <small>Contract Type</small><small>18.4%</small>
+            </div>
+            <div class="progress" style="height:8px">
+              <div class="progress-bar bg-danger" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <small>Tech Support</small><small>18.1%</small>
+            </div>
+            <div class="progress" style="height:8px">
+              <div class="progress-bar bg-warning" style="width:98%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <small>Tenure</small><small>15.2%</small>
+            </div>
+            <div class="progress" style="height:8px">
+              <div class="progress-bar bg-info" style="width:82%"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <small>Monthly Charges</small><small>4.8%</small>
+            </div>
+            <div class="progress" style="height:8px">
+              <div class="progress-bar bg-secondary" style="width:26%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="card">
+    <div class="card-header bg-dark text-white">
+      <i class="bi bi-stack me-2"></i>Tech Stack
+    </div>
+    <div class="card-body">
+      <div class="row text-center g-3">
+        {% for item in [
+          ('Python 3.11', 'bi-filetype-py', 'primary'),
+          ('scikit-learn', 'bi-cpu', 'warning'),
+          ('XGBoost', 'bi-diagram-3', 'success'),
+          ('SMOTE', 'bi-arrows-angle-expand', 'info'),
+          ('SHAP', 'bi-bar-chart', 'danger'),
+          ('Flask', 'bi-server', 'dark'),
+          ('Docker', 'bi-box', 'primary'),
+          ('GitHub Actions', 'bi-github', 'dark')
+        ] %}
+        <div class="col-6 col-md-3">
+          <div class="p-3 border rounded bg-light">
+            <i class="bi {{ item[1] }} fs-4 text-{{ item[2] }}"></i>
+            <div class="mt-1 fw-semibold small">{{ item[0] }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

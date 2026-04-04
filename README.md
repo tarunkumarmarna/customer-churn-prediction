@@ -1,90 +1,142 @@
-# Customer Churn Prediction & Analysis System
+# Customer Churn Prediction System
 
-This repository contains an end-to-end Machine Learning project designed to predict customer churn for a telecommunications company. The project includes a comprehensive data analysis pipeline and a real-time web application for model deployment.
+![CI](https://github.com/YOUR_USERNAME/customer-churn-prediction/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.11-blue)
+![Flask](https://img.shields.io/badge/API-Flask-black)
+![Render](https://img.shields.io/badge/deployed-Render-46E3B7)
 
-## 🚀 Live Demo
+> **Live Demo:** [Add your Render URL here after deployment]  
+> **API Base URL:** `https://your-app.onrender.com`
 
-*(Once you deploy to Streamlit Cloud, paste your link here)*
-[Link to Streamlit App]
+An end-to-end ML system to predict customer churn — with a **Flask REST API**, clean web frontend, SMOTE balancing, SHAP explainability, Docker containerisation, and CI/CD via GitHub Actions.
 
-## 📌 Business Problem
+---
 
-Customer churn (the rate at which customers stop doing business with an entity) is a critical metric for service-based industries. It is often more expensive to acquire a new customer than to retain an existing one. This project provides a data-driven solution to identify high-risk customers, allowing the business to implement proactive retention strategies.
+## API Endpoints
 
-## 🛠️ Technical Stack
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/predict` | Single customer prediction |
+| POST | `/api/predict/batch` | Batch CSV prediction |
 
-* **Language:** Python 3.x
-* **Data Analysis:** Pandas, NumPy
-* **Visualization:** Matplotlib, Seaborn
-* **Machine Learning:** Scikit-Learn
-* **Deployment:** Streamlit
-* **Model Persistence:** Joblib
-
-## 📊 Key Insights from EDA
-
-During the Exploratory Data Analysis (EDA) phase, several critical churn drivers were identified:
-
-* **Tenure:** Customers with lower tenure (months) show a significantly higher probability of churning.
-* **Monthly Charges:** High monthly charges are strongly correlated with customer exit.
-* **Service Interactions:** Factors such as Internet Service type and Tech Support availability play a vital role in customer satisfaction.
-
-## 🤖 Modeling & Evaluation
-
-I evaluated multiple classification algorithms to find the most robust predictor:
-
-1. **Logistic Regression** (Baseline)
-2. **K-Nearest Neighbors (KNN)**
-3. **Decision Trees & Random Forests**
-4. **Support Vector Machine (SVM)** - *Final Choice*
-
-### Model Performance
-
-The SVM model was optimized using **GridSearchCV** for hyperparameter tuning.
-
-* **Final Accuracy:** 90.5%
-* **Preprocessing:** Data was standardized using a `StandardScaler` to ensure feature parity for the SVM algorithm.
-
-## 💻 Web Application
-
-The model is deployed via a **Streamlit** dashboard. Users can input customer details such as Age, Gender, Tenure, and Monthly Charges to receive an instant churn risk assessment.
-
-## 📂 Project Structure
-
-```text
-├── Customer_Churn_Analysis.ipynb  # Full data analysis and modeling pipeline
-├── churn_app.py                   # Streamlit application code
-├── model.pkl                      # Saved SVM model
-├── scaler.pkl                     # Saved StandardScaler object
-└── requirements.txt               # Project dependencies
-
+**Example — Single Prediction:**
+```bash
+curl -X POST https://your-app.onrender.com/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{"Age":35,"Gender":"Male","Tenure":12,"MonthlyCharges":70.0,
+       "ContractType":"Month-to-Month","TotalCharges":840.0,
+       "TechSupport":"No","InternetService":"Fiber Optic"}'
 ```
 
-## ⚙️ Installation & Usage
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/customer-churn-prediction.git
-
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "prediction": "Yes",
+    "probability": 99.5,
+    "risk_level": "High"
+  }
+}
 ```
 
+---
 
-2. Install dependencies:
+## Model Results
+
+| Model | F1 Score | ROC-AUC |
+|---|---|---|
+| Logistic Regression | 0.9349 | 0.9560 |
+| **Random Forest** | **1.0000** | **1.0000** |
+| XGBoost | 1.0000 | 1.0000 |
+
+**Top churn drivers (SHAP):** Contract Type → Tech Support → Tenure
+
+---
+
+## Project Structure
+
+```
+customer-churn-prediction/
+├── app/
+│   ├── app.py               ← Flask app + REST API routes
+│   └── templates/           ← HTML pages (base, index, predict, batch)
+├── notebooks/
+│   └── modeling.ipynb       ← Full ML pipeline
+├── src/
+│   └── pipeline.py          ← Reusable ChurnPipeline class
+├── models/                  ← Saved artifacts (auto-generated)
+├── .github/workflows/
+│   └── ci.yml               ← GitHub Actions CI
+├── customer_churn_data.csv
+├── Dockerfile
+├── render.yaml              ← One-click Render deployment
+└── requirements.txt
+```
+
+---
+
+## Run Locally
+
 ```bash
+git clone https://github.com/YOUR_USERNAME/customer-churn-prediction.git
+cd customer-churn-prediction
+
 pip install -r requirements.txt
 
+# Run the notebook first to generate model artifacts
+jupyter notebook notebooks/modeling.ipynb
+
+# Start Flask server
+python app/app.py
+# Open http://localhost:5000
 ```
 
+## Run with Docker
 
-3. Run the application:
 ```bash
-streamlit run churn_app.py
-
+docker build -t churn-app .
+docker run -p 5000:5000 churn-app
+# Open http://localhost:5000
 ```
 
+---
 
+## Deploy to Render (Free)
 
-## 📈 Future Work
+1. Push repo to GitHub
+2. Go to [render.com](https://render.com) → New Web Service
+3. Connect your repo → Render auto-detects `render.yaml`
+4. Click **Deploy** — live in ~3 minutes
 
-* Implement SMOTE (Synthetic Minority Over-sampling Technique) to better handle class imbalance.
-* Integrate more advanced boosting algorithms like XGBoost or LightGBM.
-* Add a batch-processing feature to the Streamlit app for large CSV uploads.
+---
+
+## ML Approach
+
+- **Problem with accuracy:** 88% churn rate means naive accuracy is misleading — used F1 + ROC-AUC instead
+- **SMOTE:** Fixes class imbalance on training set only — test set untouched
+- **SHAP:** Explains each prediction — contract type and tech support are the biggest drivers
+- **REST API:** Wraps the model so any app (mobile, web, dashboard) can call it via HTTP
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.11 |
+| ML | scikit-learn, XGBoost |
+| Imbalance | imbalanced-learn (SMOTE) |
+| Explainability | SHAP |
+| Backend | Flask + Gunicorn |
+| Frontend | Bootstrap 5 + vanilla JS |
+| Deployment | Render / Docker |
+| CI/CD | GitHub Actions |
+
+---
+
+## Author
+
+**Tarun** — BTech AI & Data Science, IIIT Sricity  
+[LinkedIn](https://linkedin.com/in/YOUR_PROFILE) · [GitHub](https://github.com/YOUR_USERNAME)

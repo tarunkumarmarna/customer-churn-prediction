@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint with flake8
+        run: |
+          pip install flake8
+          flake8 src/ app/ --max-line-length=100 --ignore=E501,W503
+
+      - name: Test pipeline
+        run: python -c "
+import sys; sys.path.insert(0, '.')
+from src.pipeline import ChurnPipeline
+p = ChurnPipeline()
+r = p.predict_single(35,'Male',12,70.0,'Month-to-Month',840.0,'No','Fiber Optic')
+assert r['prediction'] in ['Yes','No']
+print('Pipeline test passed:', r)
+"
+
+      - name: Test Flask routes
+        run: python -c "
+import sys; sys.path.insert(0, '.')
+from app.app import app
+client = app.test_client()
+
+# Health check
+r = client.get('/api/health')
+assert r.status_code == 200
+assert b'ok' in r.data
+
+# Single prediction
+import json
+payload = {'Age':35,'Gender':'Male','Tenure':12,'MonthlyCharges':70.0,
+           'ContractType':'Month-to-Month','TotalCharges':840.0,
+           'TechSupport':'No','InternetService':'Fiber Optic'}
+r = client.post('/api/predict', json=payload)
+assert r.status_code == 200
+data = json.loads(r.data)
+assert data['status'] == 'success'
+assert data['data']['prediction'] in ['Yes','No']
+print('Flask route tests passed:', data['data'])
+"
