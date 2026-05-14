@@ -6,16 +6,14 @@
     "Tenure",
     "MonthlyCharges",
     "ContractType",
+    "InternetService",
     "TotalCharges",
-    "TechSupport",
-    "InternetService_DSL",
-    "InternetService_Fiber Optic",
-    "InternetService_None"
+    "TechSupport"
   ],
   "results": {
     "Logistic Regression": {
-      "f1": 0.9349,
-      "roc_auc": 0.956
+      "f1": 0.9277,
+      "roc_auc": 0.9563
     },
     "Random Forest": {
       "f1": 1.0,

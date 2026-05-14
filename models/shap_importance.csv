@@ -1,11 +1,11 @@
 ,importance
-ContractType,2.559539
-TechSupport,2.4221444
-Tenure,2.2300777
-MonthlyCharges,0.6761167
-InternetService_Fiber Optic,0.27674535
-InternetService_DSL,0.18223454
-Age,0.091467485
-TotalCharges,0.034098655
-Gender,0.0
+ContractType,2.5631227
+TechSupport_Yes,2.467649
+Tenure,2.3421333
+MonthlyCharges,0.71319926
+InternetService_Fiber Optic,0.080391735
+Gender_Male,0.06670828
+TotalCharges,0.060374748
+Age,0.017594455
+InternetService_DSL,0.0
 InternetService_None,0.0

@@ -1,0 +1,23 @@
+artifact_path: file:///c:/Users/tarun/customer-churn-prediction/notebooks/mlruns/1/models/m-dc00262ebe704ab3a0bb768f3b9d3651/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.12.4
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.5.2
+    skops_trusted_types: null
+mlflow_version: 3.12.0
+model_id: m-dc00262ebe704ab3a0bb768f3b9d3651
+model_size_bytes: 13228
+model_uuid: m-dc00262ebe704ab3a0bb768f3b9d3651
+prompts: null
+run_id: e62888c3cc2945d2b28cd1cb9924f7f1
+utc_time_created: '2026-05-14 16:38:12.813111'
