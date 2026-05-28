@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.ipynb_checkpoints/
+**/mlruns/
+**/mlflow.db
+mlartifacts/
+.env
+venv/
+.venv/
+.DS_Store
+Thumbs.db

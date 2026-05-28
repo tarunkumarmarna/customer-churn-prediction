@@ -6,38 +6,44 @@ import json
 import shap
 import matplotlib.pyplot as plt
 import warnings
+from pathlib import Path
 warnings.filterwarnings('ignore')
 
-# ── load pipeline and metadata ────────────────────────────────────────────────
-# loading the full pipeline now — no more separate scaler.pkl or feature_cols.pkl
-# pipeline handles all preprocessing internally
+BASE = Path(__file__).parent  # makes paths work from any directory
+
 @st.cache_resource
 def load_model():
-    pipeline = joblib.load('models/model.pkl')
-    with open('models/metadata.json') as f:
+    pipeline = joblib.load(BASE / 'models' / 'model.pkl')
+    with open(BASE / 'models' / 'metadata.json') as f:
         metadata = json.load(f)
     return pipeline, metadata
 
-pipeline, metadata = load_model()
+@st.cache_resource
+def load_explainer(_pipeline):
+    # building the explainer takes a second, so cache it
+    classifier = _pipeline.named_steps['classifier']
+    return shap.TreeExplainer(classifier)
 
-# ── page config ───────────────────────────────────────────────────────────────
+pipeline, metadata = load_model()
+explainer = load_explainer(pipeline)
+
 st.set_page_config(page_title="Customer Churn Prediction", page_icon="📉", layout="centered")
 st.title("📉 Customer Churn Prediction")
 st.markdown("predict whether a customer is likely to churn based on their account details.")
 st.divider()
 
-# ── sidebar ───────────────────────────────────────────────────────────────────
+# sidebar
+best = metadata['best_model']
 st.sidebar.title("Model Info")
-st.sidebar.markdown(f"**Model:** {metadata['best_model']}")
-st.sidebar.markdown(f"**ROC-AUC:** {metadata['results']['XGBoost']['roc_auc']}")
-st.sidebar.markdown(f"**F1 Score:** {metadata['results']['XGBoost']['f1']}")
+st.sidebar.markdown(f"**Model:** {best}")
+st.sidebar.markdown(f"**ROC-AUC:** {metadata['results'][best]['roc_auc']}")
+st.sidebar.markdown(f"**F1 Score:** {metadata['results'][best]['f1']}")
 st.sidebar.divider()
 st.sidebar.markdown("**Top Churn Drivers**")
 st.sidebar.markdown("1. Contract Type")
 st.sidebar.markdown("2. Tech Support")
 st.sidebar.markdown("3. Tenure")
 
-# ── input form ────────────────────────────────────────────────────────────────
 st.subheader("Enter Customer Details")
 
 col1, col2 = st.columns(2)
@@ -45,40 +51,29 @@ col1, col2 = st.columns(2)
 with col1:
     age = st.number_input("Age", min_value=18, max_value=90, value=35)
     tenure = st.number_input("Tenure (months)", min_value=0, max_value=130, value=12)
-    monthly_charges = st.number_input("Monthly Charges ($)", min_value=10.0,
-                                       max_value=200.0, value=70.0, step=0.5)
-    total_charges = st.number_input("Total Charges ($)", min_value=0.0,
-                                     max_value=15000.0, value=840.0, step=1.0)
+    monthly_charges = st.number_input("Monthly Charges ($)", min_value=10.0, max_value=200.0, value=70.0, step=0.5)
+    total_charges = st.number_input("Total Charges ($)", min_value=0.0, max_value=15000.0, value=840.0, step=1.0)
 
 with col2:
     gender = st.selectbox("Gender", ["Male", "Female"])
-    contract_type = st.selectbox("Contract Type",
-                                  ["Month-to-Month", "One-Year", "Two-Year"])
+    contract_type = st.selectbox("Contract Type", ["Month-to-Month", "One-Year", "Two-Year"])
     tech_support = st.selectbox("Tech Support", ["No", "Yes"])
-    internet_service = st.selectbox("Internet Service",
-                                     ["Fiber Optic", "DSL", "None"])
+    internet_service = st.selectbox("Internet Service", ["Fiber Optic", "DSL", "None"])
 
 st.divider()
 
-# ── predict ───────────────────────────────────────────────────────────────────
 if st.button("🔮 Predict Churn", use_container_width=True):
 
-    # build raw input dataframe — pipeline handles encoding internally
     input_df = pd.DataFrame([{
-        'Age': age,
-        'Gender': gender,
-        'Tenure': tenure,
-        'MonthlyCharges': monthly_charges,
-        'ContractType': contract_type,
-        'TotalCharges': total_charges,
-        'TechSupport': tech_support,
+        'Age': age, 'Gender': gender, 'Tenure': tenure,
+        'MonthlyCharges': monthly_charges, 'ContractType': contract_type,
+        'TotalCharges': total_charges, 'TechSupport': tech_support,
         'InternetService': internet_service
     }])
 
     prediction = pipeline.predict(input_df)[0]
     probability = pipeline.predict_proba(input_df)[0][1] * 100
 
-    # result
     st.subheader("Prediction Result")
 
     if prediction == 1:
@@ -99,29 +94,39 @@ if st.button("🔮 Predict Churn", use_container_width=True):
     st.markdown(f"**Risk Level: {risk}**")
     st.divider()
 
-    # ── SHAP waterfall for this specific prediction ───────────────────────────
+    # what should the business do about this customer
+    st.subheader("Recommended Action")
+    if probability >= 70:
+        st.error("**High Priority** — reach out within 48 hours.")
+        st.markdown("- offer contract upgrade with a discount")
+        st.markdown("- enroll in free tech support trial")
+        st.markdown("- pass to retention team if tenure > 24 months")
+    elif probability >= 40:
+        st.warning("**Keep an eye on this one** — follow up next month.")
+        st.markdown("- send a satisfaction survey")
+        st.markdown("- offer loyalty discount on next bill")
+    else:
+        st.success("**No action needed** — low churn risk.")
+        st.markdown("- good candidate for upsell if tenure > 12 months")
+    st.divider()
+
+    # shap waterfall — why did the model give this prediction
     st.subheader("Why this prediction?")
-    st.markdown("SHAP shows which features pushed this customer toward churn or away from it.")
+    st.markdown("shows which features pushed this customer toward churn or away from it.")
 
     try:
-        # extract preprocessor and classifier from pipeline
         fitted_preprocessor = pipeline.named_steps['preprocessor']
-        classifier = pipeline.named_steps['classifier']
-
-        # transform raw input using fitted preprocessor
         input_transformed = fitted_preprocessor.transform(input_df)
 
-        # get feature names
-        NUMERIC  = ['Age', 'Tenure', 'MonthlyCharges', 'TotalCharges']
-        BINARY   = ['Gender', 'TechSupport']
-        ORDINAL  = ['ContractType']
-        NOMINAL  = ['InternetService']
+        NUMERIC = ['Age', 'Tenure', 'MonthlyCharges', 'TotalCharges']
+        BINARY  = ['Gender', 'TechSupport']
+        ORDINAL = ['ContractType']
+        NOMINAL = ['InternetService']
 
         bin_names = list(fitted_preprocessor.named_transformers_['bin'].get_feature_names_out(BINARY))
         nom_names = list(fitted_preprocessor.named_transformers_['nom'].get_feature_names_out(NOMINAL))
         feature_names = NUMERIC + bin_names + ORDINAL + nom_names
 
-        explainer = shap.TreeExplainer(classifier)
         shap_vals = explainer.shap_values(input_transformed)
 
         shap_exp = shap.Explanation(
@@ -138,17 +143,16 @@ if st.button("🔮 Predict Churn", use_container_width=True):
         plt.close()
 
     except Exception as e:
-        st.info("SHAP explanation unavailable for this input.")
+        st.warning(f"shap plot unavailable: {e}")
 
     st.divider()
 
-    with st.expander("See raw input sent to model"):
+    with st.expander("see raw input sent to model"):
         st.dataframe(input_df)
 
 else:
-    st.info("Fill in the customer details above and click Predict.")
+    st.info("fill in the customer details above and click predict.")
 
-# ── model comparison table ────────────────────────────────────────────────────
 st.divider()
 st.subheader("Model Comparison")
 

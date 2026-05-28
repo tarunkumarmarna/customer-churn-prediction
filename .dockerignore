@@ -1,0 +1,14 @@
+notebooks/
+images/
+tests/
+*.ipynb
+*.csv
+**/mlruns/
+**/mlflow.db
+.git/
+.gitignore
+README.md
+__pycache__/
+*.py[cod]
+.env
+venv/
